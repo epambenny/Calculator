@@ -2,6 +2,7 @@ package com.houarizegai.calculator.ui;
 
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.ThemeLoader;
+import com.houarizegai.calculator.util.MathUtil;
 
 import java.awt.Cursor;
 import java.awt.Font;
@@ -51,6 +52,7 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private JButton btnSin;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -137,12 +139,14 @@ public class CalculatorUI {
                     btnRoot.setVisible(false);
                     btnPower.setVisible(false);
                     btnLog.setVisible(false);
+                    btnSin.setVisible(false);
                     break;
                 case "Scientific":
                     window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
                     btnRoot.setVisible(true);
                     btnPower.setVisible(true);
                     btnLog.setVisible(true);
+                    btnSin.setVisible(true);
                     break;
             }
         });
@@ -505,6 +509,21 @@ public class CalculatorUI {
             }
         });
         btnLog.setVisible(false);
+
+        btnSin = createButton("sin", columns[4], rows[4]);
+        btnSin.setToolTipText("sin (radians)");
+        btnSin.addActionListener(event -> {
+            // Unary and display-only on purpose: typedValue, selectedOperator and go are NOT written,
+            // so a pending operation survives (2 + 1 sin = gives 2 + sin(1)). Do not align with sqrt/ln.
+            if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()) || !go)
+                return;
+
+            MathUtil.sin(Double.parseDouble(inputScreen.getText())).ifPresent(result -> {
+                inputScreen.setText(result);
+                addToDisplay = false;
+            });
+        });
+        btnSin.setVisible(false);
     }
 
     private JComboBox<String> createComboBox(String[] items, int x, int y, String toolTip) {
@@ -554,6 +573,7 @@ public class CalculatorUI {
         btnAdd.setForeground(hex2Color(theme.getTextColor()));
         btnRoot.setForeground(hex2Color(theme.getTextColor()));
         btnLog.setForeground(hex2Color(theme.getTextColor()));
+        btnSin.setForeground(hex2Color(theme.getTextColor()));
         btnPower.setForeground(hex2Color(theme.getTextColor()));
         btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
 
@@ -580,6 +600,7 @@ public class CalculatorUI {
         btnAdd.setBackground(hex2Color(theme.getOperatorBackground()));
         btnRoot.setBackground(hex2Color(theme.getOperatorBackground()));
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
+        btnSin.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
     }
